@@ -2,841 +2,339 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stupid Trust — Verify it's really them</title>
-<meta name="description" content="Check whether a voice on the phone is really the person you think it is. No account.">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0a0a0b">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Stupid Trust">
-<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Stupid Trust — Is this really them?</title>
+<meta name="description" content="Ask them to say or type the secret words. If they match yours, it's really them. No account.">
 <style>
-  :root{--bg:#0a0a0b;--card:#111111;--ink:#f2f2ed;--muted:#a3a3a0;--line:#f2f2ed;--green:#2ee06f;--greenbg:#0f2a1a;--amber:#ffd200;--amberbg:#1a1a00;--red:#ff4d4d;--redbg:#2a0f0f;--yellow:#ffd200;--yellow-dark:#e6bd00;--blue:#ffd200;--blue-dark:#e6bd00;--radius:0px;--font-display:'Syne',sans-serif;--font-body:'Space Grotesk',system-ui,sans-serif}
+  :root{--bg:#fff;--ink:#111;--muted:#666;--line:#111;--yellow:#ffd200;--red:#c81e1e}
+  @media (prefers-color-scheme:dark){:root{--bg:#0a0a0b;--ink:#f2f2ed;--muted:#a3a3a0;--line:#f2f2ed;--red:#ff6b6b}}
   *{box-sizing:border-box}
-  html{font-size:18px}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.5;overflow-x:hidden;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:24px 24px}
-  main.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:#0d0d0d;border-left:2px solid #f2f2ed;border-right:2px solid #f2f2ed;padding:0 22px 20px}
-  h1{font-family:var(--font-display);font-size:2.1rem;line-height:1.02;letter-spacing:-.01em;margin:0;text-transform:uppercase}
-  h2{font-family:var(--font-display);font-size:1.3rem;line-height:1.15;margin:0 0 10px;text-transform:uppercase}
-  h3{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.02em}
-  p{margin:10px 0}
-  .sub{color:var(--muted);font-size:1.02rem}
-  .small{font-size:.92rem;color:var(--muted)}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.45;
+       padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  main{max-width:480px;margin:0 auto;padding:24px 20px 40px;display:flex;flex-direction:column;gap:20px;min-height:100dvh;justify-content:center}
+  h1{font-size:2rem;line-height:1.1;margin:0}
+  p{margin:0}
   .muted{color:var(--muted)}
-  .eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--yellow);font-weight:700;margin:0 0 6px}
-  .topbar{display:flex;justify-content:space-between;align-items:center;padding:18px 0 12px;border-bottom:3px solid var(--yellow)}
-  .brand{font-family:var(--font-display);font-weight:800;font-size:clamp(1.1rem,5vw,1.4rem);letter-spacing:-.01em;text-transform:uppercase;min-width:0}
-  .brand-check{color:var(--yellow)}
-  .icon-btn{width:48px;height:48px;min-height:48px;border-radius:0;background:#111;color:var(--ink);font-size:1.35rem;display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #f2f2ed;cursor:pointer}
-  .icon-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-  .view{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:14px 0 18px}
-  .view.hidden{display:none!important}
-  .setup-logo{width:72px;height:72px;border-radius:0;background:var(--yellow);color:#0a0a0b;border:3px solid #f2f2ed;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:900;box-shadow:6px 6px 0 #f2f2ed}
-  .setup-title{font-family:var(--font-display);font-size:2.4rem;line-height:1.0;letter-spacing:-.01em;margin:0;text-transform:uppercase}
-  .big-text{font-family:var(--font-display);font-size:1.25rem;font-weight:800;line-height:1.3;text-transform:uppercase}
-  button{appearance:none;border:2px solid #0a0a0b;border-radius:0;padding:13px 18px;min-height:60px;font-size:1.05rem;font-weight:800;cursor:pointer;background:var(--yellow);color:#0a0a0b;line-height:1.3;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.02em;box-shadow:5px 5px 0 #f2f2ed}
-  button:hover{background:var(--yellow-dark)}
-  button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-  button.secondary{background:#111;color:var(--ink);border:2px solid #f2f2ed;box-shadow:4px 4px 0 var(--yellow)}
-  button.secondary:hover{background:#1a1a1a}
-  button.danger{background:#111;color:var(--red);border:2px solid var(--red);box-shadow:4px 4px 0 var(--red)}
-  button:disabled{opacity:.55;cursor:not-allowed}
-  button.big{width:100%;padding:17px;font-size:1.15rem}
-  button.oncall{background:var(--green);color:#0a0a0b}
-  input[type=text]{width:100%;padding:15px 16px;border:2px solid #f2f2ed;border-radius:0;font-size:1.05rem;min-height:60px;background:#0a0a0b;color:var(--ink);font-family:var(--font-body)}
-  input[type=text]::placeholder{color:#777}
-  input[type=text]:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-color:var(--yellow)}
-  textarea{width:100%;padding:12px;border:2px solid #f2f2ed;border-radius:0;font-size:.95rem;background:#0a0a0b;color:var(--ink)}
-  label{font-weight:700;font-size:1rem;display:block;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
-  .divider{text-align:center;font-weight:800;color:var(--muted);margin:20px 0;letter-spacing:.12em}
-  .pill{display:inline-block;padding:6px 12px;border-radius:0;font-size:.85rem;font-weight:700;background:#111;color:var(--ink);border:2px solid #f2f2ed;line-height:1.5;margin:3px 0}
-  .pill.green{background:var(--green);color:#0a0a0b;border-color:#0a0a0b}
-  .pill.amber{background:var(--yellow);color:#0a0a0b;border-color:#0a0a0b}
-  .pill.red{background:var(--red);color:#0a0a0b;border-color:#0a0a0b}
-  .mono{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;overflow-wrap:anywhere;font-size:.85rem;line-height:1.6;background:#111;padding:12px;border:2px solid #f2f2ed;border-radius:0;margin:8px 0;color:var(--ink)}
-  .stage{flex:1;display:flex;flex-direction:column;gap:20px}
-  .stage.hidden{display:none!important}
-  .trust-hero{display:flex;gap:14px;align-items:center;background:#111;border:2px solid #f2f2ed;border-radius:0;padding:16px;box-shadow:4px 4px 0 rgba(255,255,255,.15);overflow:hidden}
-  .shield{width:56px;height:56px;flex:0 0 56px;border-radius:0;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:900;background:#333;color:#fff;border:2px solid #f2f2ed}
-  .shield.green{background:var(--green);color:#0a0a0b;border-color:#0a0a0b}
-  .shield.amber{background:var(--yellow);color:#0a0a0b;border-color:#0a0a0b}
-  .verdict{font-family:var(--font-display);font-size:1.3rem;font-weight:800;line-height:1.2;border:0;padding:0;background:transparent;text-transform:uppercase}
-  .verdict.green{color:var(--green)}
-  .verdict.amber{color:var(--yellow)}
-  .words-card{background:var(--yellow);color:#0a0a0b;border:3px solid #0a0a0b;border-radius:0;padding:28px 20px;text-align:center;box-shadow:4px 4px 0 #f2f2ed;overflow:hidden}
-  .words-card .eyebrow{color:#0a0a0b}
-  .phrase{font-family:var(--font-display);font-size:clamp(1.5rem,8vw,2.4rem);font-weight:800;letter-spacing:.01em;text-align:center;margin:14px 0 6px;word-spacing:.12em;line-height:1.05;color:#0a0a0b;text-transform:uppercase;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
-  .phrase small{display:block;font-size:.95rem;font-weight:600;color:#333;letter-spacing:0;word-spacing:normal;margin-top:8px;font-family:var(--font-body);text-transform:none}
-  .words-note{color:#333;text-align:center;font-size:.92rem;margin:8px 0 0}
-  .bar{height:10px;background:rgba(0,0,0,.2);border-radius:0;overflow:hidden;border:2px solid #0a0a0b}
-  .bar>div{height:100%;background:#0a0a0b;width:100%}
-  .chips{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
-  .empty-invite{background:#111;border:2px solid var(--yellow);border-radius:0;padding:20px;text-align:center;box-shadow:4px 4px 0 var(--yellow);overflow:hidden}
-  .name-prompt{background:#111;border:2px solid var(--yellow);padding:18px;box-shadow:4px 4px 0 var(--yellow)}
-  .pending-item{background:#111;border:2px solid #f2f2ed;padding:14px;margin-bottom:12px}
-  .pending-item .big-text{margin:0 0 8px}
-  .name-prompt .big-text{margin:0 0 8px}
-  .empty-invite p{margin:8px 0}
-  .empty-invite button{width:100%}
-  .invite-link-box{background:#0a0a0b;padding:14px;border:2px solid #f2f2ed;border-radius:0;word-break:break-all;overflow-wrap:anywhere;font-size:.95rem;line-height:1.5;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  .chip{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:0;border:2px solid #f2f2ed;background:#111;color:var(--ink);font-weight:700;min-height:54px;box-shadow:none;text-transform:none;letter-spacing:0}
-  .chip.selected{border-color:var(--yellow);background:var(--yellow);color:#0a0a0b;box-shadow:4px 4px 0 #f2f2ed}
-  .chip .avatar{width:36px;height:36px;border-radius:0;background:var(--yellow);color:#0a0a0b;display:flex;align-items:center;justify-content:center;font-weight:900}
-  .chip.selected .avatar{background:#0a0a0b;color:var(--yellow)}
-  .chip .dot{width:10px;height:10px;border-radius:0;background:#94a3b8}
-  .chip .dot.green{background:var(--green)}
-  .action-row{display:flex;gap:12px}
-  .action-row>*{flex:1}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  .row>*{flex:1 1 auto}
-  .banner{background:#2a0f0f;color:var(--red);border:2px solid var(--red);border-radius:0;padding:16px;margin:12px 0}
   .hidden{display:none!important}
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:80;background:var(--yellow);color:#0a0a0b;padding:12px 16px;border:2px solid #0a0a0b;border-radius:0;font-size:.95rem;font-weight:800;font-family:var(--font-display);text-transform:uppercase;max-width:calc(100% - 40px);text-align:center;box-shadow:5px 5px 0 #f2f2ed}
-  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center;z-index:50}
-  .sheet.hidden{display:none!important}
-  .sheet-card{background:#111;width:100%;max-width:560px;max-height:88dvh;overflow:auto;border:2px solid #f2f2ed;border-radius:0;padding:24px 22px 36px;box-shadow:8px 8px 0 var(--yellow)}
-  .sheet-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-  .sheet-header h2{margin:0}
-  @media (min-width:600px){.sheet{align-items:center;padding:20px}.sheet-card{border-radius:0}}
-  @media (max-width:480px){html{font-size:17px} main.app{padding:0 16px 18px} h1{font-size:1.85rem}}
+  label{font-weight:700;display:block;margin-bottom:6px}
+  input{width:100%;padding:14px;font-size:1.05rem;min-height:56px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+  button{width:100%;padding:16px;font-size:1.1rem;font-weight:800;min-height:60px;border:2px solid #111;border-radius:10px;background:var(--yellow);color:#111;cursor:pointer}
+  button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .words{background:var(--yellow);color:#111;border:2px solid #111;border-radius:14px;padding:28px 16px;text-align:center}
+  .words .ask{font-weight:700}
+  #phrase{font-size:2.6rem;font-weight:900;letter-spacing:.01em;line-height:1.05;margin:14px 0 8px;text-transform:uppercase;overflow-wrap:anywhere}
+  .words .next{color:#444;font-size:.9rem}
+  .warn{font-weight:700}
+  ul{margin:0;padding-left:20px}
+  .person{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--line);border-radius:10px;padding:12px}
+  .person b{overflow-wrap:anywhere}
+  .person .row{flex:0 0 auto}.person button{width:auto;min-height:48px;padding:10px 16px;font-size:1rem}
+  .foot{display:flex;justify-content:space-between;gap:10px;font-size:.95rem}
+  .foot button{width:auto;min-height:44px;padding:8px 4px;background:none;border:0;color:var(--muted);font-weight:700;font-size:.95rem;text-decoration:underline}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+         background:#111;color:#fff;border:2px solid var(--yellow);border-radius:10px;padding:12px 16px;font-weight:700;max-width:calc(100% - 40px);text-align:center;z-index:10}
+  .err{color:var(--red);font-weight:700}
 </style>
-
 </head>
 <body>
-<main class="app">
-  <header class="topbar">
-    <div class="brand"><span class="brand-check">✓</span> STUPID TRUST</div>
-    <button id="settingsBtn" class="icon-btn hidden" aria-label="Settings">⚙</button>
-  </header>
+<main>
+  <p class="err hidden" id="libError">Something did not load. Check your connection and reload.</p>
 
-  <div class="banner" id="libError" hidden>
-    <strong>Something did not load.</strong>
-    <p>Check your connection and reload this page.</p>
-  </div>
-
-  <section id="setupCard" class="view" aria-label="Setup">
-    <div class="setup-logo" aria-hidden="true">✓</div>
-    <p class="eyebrow">Setup · once</p>
-    <h1 class="setup-title">Is this really them?</h1>
-    <p class="sub">Before you share anything important on a call, check in seconds. No account.</p>
-    <label for="nameInput">What should they call you? (optional)</label>
-    <input id="nameInput" type="text" placeholder="e.g. Alex" autocomplete="name">
-    <button id="createBtn" class="big">Start a trusted group</button>
-    <p class="divider">or</p>
-    <label for="joinInput">Join with an invite</label>
-    <input id="joinInput" type="text" placeholder="Paste the invite link someone sent you">
-    <button id="joinBtn" class="secondary big">Join this group</button>
-    <p class="small" id="joinMsg"></p>
-    <p class="small">An invite link only lets someone ask to join. They only get in when someone in the group approves them. Only use a link from someone you trust.</p>
+  <!-- No group yet -->
+  <section id="start" class="hidden">
+    <h1>Is this really them?</h1>
+    <p class="muted" style="margin:12px 0 24px">Start a group, invite people you trust. After that, everyone in the group sees the same secret words, changing every minute. On a call or in a message, ask them to say or type the words. Match = really them.</p>
+    <label for="name">Your name</label>
+    <input id="name" type="text" placeholder="e.g. Alex" autocomplete="name">
+    <p class="err" id="startMsg" style="margin:10px 0"></p>
+    <button id="create">Start group</button>
   </section>
 
-  <section id="requestCard" class="view hidden" aria-label="Request to join">
-    <p class="eyebrow">Join request</p>
-    <h1 class="setup-title">Ask to join?</h1>
-    <p class="sub">This link alone does not let you in. Someone in the group must approve you first. Forwarding this link alone lets no one in.</p>
-    <label for="requestNameInput">What should they call you?</label>
-    <input id="requestNameInput" type="text" placeholder="e.g. Alex" autocomplete="name">
-    <button id="requestBtn" class="big">Request to join</button>
-    <p class="small" id="requestMsg"></p>
-    <button id="requestCancelBtn" class="secondary big">Back to setup</button>
+  <!-- Opened an invite link -->
+  <section id="request" class="hidden">
+    <h1>Ask to join?</h1>
+    <p class="muted" style="margin:12px 0 24px">This link alone lets no one in. The person who sent it must approve you.</p>
+    <label for="reqName">Your name</label>
+    <input id="reqName" type="text" placeholder="e.g. Alex" autocomplete="name">
+    <p class="muted" id="reqMsg" style="margin:10px 0"></p>
+    <button id="ask">Ask to join</button>
+    <button id="reqCancel" class="secondary" style="margin-top:10px">Cancel</button>
   </section>
 
-  <div id="confirmStage" class="view hidden">
-    <section id="circleCard" class="stage">
-      <div id="namePrompt" class="name-prompt hidden">
-        <p class="eyebrow">First, your name</p>
-        <p class="big-text">What should they call you?</p>
-        <label for="promptNameInput">Your name</label>
-        <input id="promptNameInput" type="text" placeholder="e.g. Alex" autocomplete="name">
-        <div class="action-row">
-          <button id="promptSaveBtn">Save name</button>
-          <button id="promptSkipBtn" class="secondary">Skip for now</button>
-        </div>
-        <p class="small">This is the name your group will see. You can change it later in Settings.</p>
-      </div>
-      <div class="trust-hero">
-        <div id="trustShield" class="shield amber" aria-hidden="true">?</div>
-        <div>
-          <p class="eyebrow">Live check</p>
-          <div id="verdict" class="verdict amber">Waiting for someone to join.</div>
-        </div>
-      </div>
-      <div class="words-card">
-        <p class="eyebrow">Secret words — ask them to say these</p>
-        <div class="phrase" id="phraseText">— —</div>
-        <div class="bar"><div id="phraseBar"></div></div>
-        <p class="words-note"><span id="phraseCountdown"></span></p>
-        <p class="small" style="color:#333;text-align:center;margin:8px 0 0">If they say different words: do not share passwords, codes, or send money. Hang up and call them back on a number you already know.</p>
-      </div>
-      <div>
-        <p class="eyebrow">Talking to</p>
-        <div id="membersList" class="chips"><p class="small">Waiting for people to join…</p></div>
-      </div>
-      <div id="pendingCard" class="hidden">
-        <p class="eyebrow">People asking to join</p>
-        <p class="small">Only approve people you know. Approving gives them the group's secret words.</p>
-        <div id="pendingList"></div>
-      </div>
-    </section>
-
-  </div>
-
-  <div id="advancedDetails" class="sheet hidden">
-    <div class="sheet-card">
-      <div class="sheet-header"><h2>Settings</h2><button id="settingsCloseBtn" class="icon-btn" aria-label="Close settings">✕</button></div>
-<div class="advanced-body">
-      <h3>Your name</h3>
-      <p class="small">This is the name your group sees.</p>
-      <input id="settingsNameInput" type="text" placeholder="e.g. Alex" autocomplete="name">
-      <button id="settingsSaveNameBtn" class="secondary big">Save name</button>
-
-      <h3>Invite someone</h3>
-      <p class="small">Send this to someone you trust, through a channel you already trust.</p>
-      <button id="copyLinkBtn" class="big">Copy invite link</button>
-
-      <h3>Install</h3>
-      <p class="small">Installing helps this phone remember you. It works in a browser too.</p>
-      <button id="installBtn" class="big hidden">Install Stupid Trust</button>
-
-      <h3>Backup</h3>
-      <p class="small">If you lose this phone or clear its data, a backup gets you back in. Keep it private — anyone with it can pretend to be you.</p>
-      <div class="row">
-        <button id="exportBtn" class="secondary">Export backup</button>
-        <button id="importBtn" class="secondary">Import backup</button>
-      </div>
-      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
-      <p class="small" id="backupMsg"></p>
-
-      <h3>Group</h3>
-      <p><button id="changeSetupBtn" class="secondary">Start over</button></p>
-      <p><button id="leaveBtn" class="danger">Leave this group on this phone</button></p>
-
-      <h3>What this does — and doesn't — prove</h3>
-      <ul>
-        <li><strong>It shows:</strong> the secret words for this minute, and whether the other person is on this screen right now. You compare the words yourself — there is no tap to confirm.</li>
-        <li><strong>If they say different words:</strong> do not share passwords, codes, or send money. Hang up and call them back on a number you already know.</li>
-        <li><strong>It doesn't prove:</strong> who someone is outside your group, or a government ID. You still have to trust the approval step.</li>
-        <li><strong>An invite link alone does not let anyone in.</strong> Someone in the group must approve each request. Only approve people you know.</li>
-        <li><strong>If a group's secret ever leaks, make a new group.</strong> A leaked secret should be replaced, not reused.</li>
-        <li><strong>“No signal” just means not verified yet.</strong> The person may be offline or not on this screen.</li>
-      </ul>
-      <p class="small muted">Stupid Trust · Version 17</p>
+  <!-- In a group: the whole app -->
+  <section id="group" class="hidden" style="display:flex;flex-direction:column;gap:20px">
+    <div class="words">
+      <p class="ask">Ask them to say or type these words.<br>Don't say them first.</p>
+      <div id="phrase">— —</div>
+      <p class="next" id="countdown"></p>
     </div>
-    </div>
-  </div>
+    <p class="warn">Different words? Don't share passwords or codes, don't send money. Hang up / stop, and reach them on a number you already know.</p>
 
-  <div id="inviteSheet" class="sheet hidden">
-    <div class="sheet-card">
-      <div class="sheet-header"><h2>Invite someone</h2><button id="inviteCloseBtn" class="icon-btn" aria-label="Close invite">✕</button></div>
-      <p class="big-text">Here's your private invite link.</p>
-      <div class="invite-link-box" id="inviteLinkOut"></div>
-      <button id="inviteCopyBtn" class="big">Copy invite link</button>
-      <p class="small">Send it through a channel you already trust — a text or message to someone you know. Anyone with this link can only ask to join. They get in only when someone in the group approves them.</p>
+    <div id="pendingWrap" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+      <p><b>Asking to join</b> <span class="muted">— only approve people you know. Approving gives them the secret words.</span></p>
+      <div id="pending" style="display:flex;flex-direction:column;gap:10px"></div>
     </div>
-  </div>
 
-  <p id="toast" class="toast hidden"></p>
+    <div>
+      <p style="margin-bottom:6px"><b>In this group</b></p>
+      <ul id="members"><li class="muted">Just you so far.</li></ul>
+    </div>
+
+    <button id="invite">Copy invite link</button>
+    <input id="inviteOut" class="hidden" type="text" readonly aria-label="Invite link" onclick="this.select()">
+    <p class="muted">Send it through a channel you already trust. Anyone with the link can only ask; only you can approve people you invited.</p>
+
+    <div class="foot">
+      <span class="muted" id="youAre"></span>
+      <button id="leave">Leave group</button>
+    </div>
+  </section>
+
+  <p id="toast" class="hidden"></p>
 </main>
-
 
 <script src="https://cdn.jsdelivr.net/npm/gun@0.2020.1239/gun.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gun@0.2020.1239/sea.js"></script>
 <script>
 'use strict';
-/* Stupid Trust v1 — single-file, no account, no tracking.
-   Peer: https://castrater.xyz/gun (Gun super peer).
-   Design notes are in the “What this does” card on the page. */
-const PEER = 'https://castrater.xyz/gun';
-const WORDS = ("MANGO ROCKET ZEBRA ANCHOR TULIP SHADOW CRATER MARBLE BANJO COBALT DRAGON ECHO FALCON GUITAR HARBOR IVORY JUNGLE KETTLE LEMON MEADOW NICKEL OPAL PIANO QUARTZ RAVEN SADDLE TIGER UMBER VELVET WALNUT YELLOW ZIPPER APRICOT BICYCLE CANYON DOLPHIN EMBER FROST GALAXY HAZEL INK JASPER KOALA LAGOON MAGNET NIGHT OCTOPUS PENGUIN QUIVER RAINBOW SAPPHIRE TEMPLE URCHIN VOYAGE WILLOW XENON YOGA ZINC ALMOND BEACON CEDAR DIAMOND EAGLE FLUTE GARDEN HELMET ISLAND JUPITER KANGAROO LANTERN MAPLE NECTAR ORCHID PUMPKIN QUAIL RIVER STORM THUNDER UMBRELLA VIOLIN WANDER YAK ZODIAC ASTER BRIDGE CORAL DESERT ELM FERN GLACIER HONEY IRIS JADE KITE LILAC MIST NOVA ORBIT PLUTO QUINCE RIDDLE SABLE TOPAZ ULTRA VENUS WREN YARROW ZEPHYR ACORN BISON CLOVER DENIM EMERALD FIR GROVE HAWK INDIGO JUNIPER KESTREL LARK MOSAIC NARWHAL ONYX PINE QUEST RIDGE SORREL TUNDRA URSA VISTA WOLF YEW ZENITH AMBER BASALT CYPRESS DUNE ECLIPSE FABLE GROTTO HARVEST INLET JUBILEE KILN LAVA ORCA PEARL QUILL ROSEWOOD SIERRA TANDEM UPLAND VORTEX WHEAT YONDER ZIGZAG ATLAS BLAZE COMET DUSK FLINT GRANITE HOLLOW IVY JEWEL KELP LOCUST MYRTLE NUTMEG OCHRE POPLAR QUARRY RYE SEQUOIA TIMBER WALRUS ACACIA BREEZE CLIFF DRIFT EDDY FJORD GEYSER HICKORY ICEBERG JETTY LODESTAR MERLIN NIGHTINGALE OSPREY PEREGRINE QUETZAL REDWOOD SANDSTONE TERRACE VALLEY WISTERIA ZIRCON AURORA BERYL CARNELIAN DANDELION ELDERBERRY FOXGLOVE GINGER HYACINTH IRONWOOD JUNCO KUDZU LUPINE MAGNOLIA NASTURTIUM OLEANDER PEONY QUINOA RHODODENDRON SAGE THYME VERBENA WOODRUFF YUCCA ZINNIA ALDER BIRCH CHESTNUT DOGWOOD MANDOLIN OBOE CELLO VIOLA TRUMPET CLARINET ACCORDION BAGPIPE DULCIMER HARMONICA MARIMBA PANPIPE SAXOPHONE TROMBONE ANVIL BELLOWS CHISEL FORGE HAMMER MALLET PULLEY WRENCH AXLE BEARING COMPASS DYNAMO ENGINE GEAR LEVER PISTON").split(" ");
+/* Stupid Trust, stupid simple.
+   One idea: people who trust each other share a secret once (approval-gated
+   invite). Every phone then derives the same 2 words each minute from it.
+   Ask the other person to say/type the words. You compare. Done.
+   Wire format + storage keys unchanged from v17/v18 (safecall-v1), so
+   existing groups keep working. Peer: castrater.xyz/gun. No account. */
+var PEER = 'https://castrater.xyz/gun';
+var WORDS = "MANGO ROCKET ZEBRA ANCHOR TULIP SHADOW CRATER MARBLE BANJO COBALT DRAGON ECHO FALCON GUITAR HARBOR IVORY JUNGLE KETTLE LEMON MEADOW NICKEL OPAL PIANO QUARTZ RAVEN SADDLE TIGER UMBER VELVET WALNUT YELLOW ZIPPER APRICOT BICYCLE CANYON DOLPHIN EMBER FROST GALAXY HAZEL INK JASPER KOALA LAGOON MAGNET NIGHT OCTOPUS PENGUIN QUIVER RAINBOW SAPPHIRE TEMPLE URCHIN VOYAGE WILLOW XENON YOGA ZINC ALMOND BEACON CEDAR DIAMOND EAGLE FLUTE GARDEN HELMET ISLAND JUPITER KANGAROO LANTERN MAPLE NECTAR ORCHID PUMPKIN QUAIL RIVER STORM THUNDER UMBRELLA VIOLIN WANDER YAK ZODIAC ASTER BRIDGE CORAL DESERT ELM FERN GLACIER HONEY IRIS JADE KITE LILAC MIST NOVA ORBIT PLUTO QUINCE RIDDLE SABLE TOPAZ ULTRA VENUS WREN YARROW ZEPHYR ACORN BISON CLOVER DENIM EMERALD FIR GROVE HAWK INDIGO JUNIPER KESTREL LARK MOSAIC NARWHAL ONYX PINE QUEST RIDGE SORREL TUNDRA URSA VISTA WOLF YEW ZENITH AMBER BASALT CYPRESS DUNE ECLIPSE FABLE GROTTO HARVEST INLET JUBILEE KILN LAVA ORCA PEARL QUILL ROSEWOOD SIERRA TANDEM UPLAND VORTEX WHEAT YONDER ZIGZAG ATLAS BLAZE COMET DUSK FLINT GRANITE HOLLOW IVY JEWEL KELP LOCUST MYRTLE NUTMEG OCHRE POPLAR QUARRY RYE SEQUOIA TIMBER WALRUS ACACIA BREEZE CLIFF DRIFT EDDY FJORD GEYSER HICKORY ICEBERG JETTY LODESTAR MERLIN NIGHTINGALE OSPREY PEREGRINE QUETZAL REDWOOD SANDSTONE TERRACE VALLEY WISTERIA ZIRCON AURORA BERYL CARNELIAN DANDELION ELDERBERRY FOXGLOVE GINGER HYACINTH IRONWOOD JUNCO KUDZU LUPINE MAGNOLIA NASTURTIUM OLEANDER PEONY QUINOA RHODODENDRON SAGE THYME VERBENA WOODRUFF YUCCA ZINNIA ALDER BIRCH CHESTNUT DOGWOOD MANDOLIN OBOE CELLO VIOLA TRUMPET CLARINET ACCORDION BAGPIPE DULCIMER HARMONICA MARIMBA PANPIPE SAXOPHONE TROMBONE ANVIL BELLOWS CHISEL FORGE HAMMER MALLET PULLEY WRENCH AXLE BEARING COMPASS DYNAMO ENGINE GEAR LEVER PISTON".split(' ');
+var $ = function(id){ return document.getElementById(id); };
+var gun, SEA, me, myName = '', circle = null;      // circle = {id, secret}
+var members = {}, pending = {};                    // pub -> {name}
+var invite = null, waiting = null;                 // invite = {id, inviter}, waiting = invite while approval pending
 
-const $ = id => document.getElementById(id);
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'), 6000); }
-function b64u(bytes){ let s=''; for(const b of bytes) s+=String.fromCharCode(b); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-function b64uDecode(str){ const s=str.replace(/-/g,'+').replace(/_/g,'/'); const pad='='.repeat((4 - s.length % 4) % 4); const bin=atob(s+pad); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
-function randomBytes(n){ const a=new Uint8Array(n); crypto.getRandomValues(a); return a; }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-let gun=null, SEA=null, devicePair=null, displayName='';
-let circle=null; // {id, secret}
-let members=new Map(); // pub -> {pub,name,lastSeen,lastSeq,lastOnCall,lastTs}
-let pendingInvite=null; // {id, inviterPub}
-let pendingRequest=null; // {circleId, inviterPub, at}
-let pendingRequests=new Map(); // pub -> {pub, epub, name, at}
-let selectedPub=null, onCall=false, heartbeatTimer=null, seq=0;
-
-// Screens: Setup, Request to join, Confirm.
-// Setup is shown once; Confirm is the everyday screen.
-function finishWizard(){
-  const s = $('setupCard');
-  if (s) s.classList.add('hidden');
-}
-function openWizard(){
-  const rc = $('requestCard'); if (rc) rc.classList.add('hidden');
-  const s = $('setupCard');
-  if (s) s.classList.remove('hidden');
-  const cs2 = $('confirmStage'); if (cs2) cs2.classList.add('hidden');
-  const sb = $('settingsBtn'); if (sb) sb.classList.add('hidden');
-  const sh = $('advancedDetails'); if (sh) sh.classList.add('hidden');
-  const c = $('circleCard'); if (c) c.classList.add('hidden');
-  try { if (s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) {}
-}
-async function startAutoSignal(){
-  if (onCall) return;
-  onCall = true;
-  await sendHeartbeat(true);
-  clearInterval(heartbeatTimer);
-  heartbeatTimer = setInterval(()=>sendHeartbeat(true), 3000);
-}
-async function stopAutoSignal(){
-  if (!onCall && !heartbeatTimer) return;
-  onCall = false;
-  clearInterval(heartbeatTimer);
-  heartbeatTimer = null;
-  await sendHeartbeat(false);
-}
-function selectPerson(pub){
-  selectedPub = pub;
-  renderMembers();
-}
-async function loadOrCreateDevice(){
-  try{ const raw=localStorage.getItem('safecall.device.v1'); if(raw){ const p=JSON.parse(raw); if(p && p.pub && p.priv) return p; } }catch(e){}
-  const p = await SEA.pair();
-  try{ localStorage.setItem('safecall.device.v1', JSON.stringify(p)); }catch(e){}
-  return p;
-}
-function loadName(){ try{ return localStorage.getItem('safecall.name.v1') || ''; }catch(e){ return ''; } }
-function saveName(n){ displayName=n; try{ localStorage.setItem('safecall.name.v1', n); }catch(e){} }
-function seqKey(){ return 'safecall.seq.'+circle.id; }
-function loadSeq(){ try{ return parseInt(localStorage.getItem(seqKey())||'0',10)||0; }catch(e){ return 0; } }
-function saveSeq(){ try{ localStorage.setItem(seqKey(), String(seq)); }catch(e){} }
-
-async function currentPhrase(){
-  if(!circle) return '— —';
-  const bucket = Math.floor(Date.now()/60000);
-  try{
-    const key = await crypto.subtle.importKey('raw', b64uDecode(circle.secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
-    const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('safecall-v1|'+bucket));
-    const b = new Uint8Array(sig);
-    const i1 = ((b[0]<<8 | b[1]) % WORDS.length + WORDS.length) % WORDS.length;
-    const i2 = ((b[2]<<8 | b[3]) % WORDS.length + WORDS.length) % WORDS.length;
-    return WORDS[i1] + ' ' + WORDS[i2];
-  }catch(e){ return '— —'; }
-}
-async function refreshPhrase(){
-  if(!circle) return;
-  const ph = await currentPhrase();
-  const maxLen = Math.max(...ph.split(' ').map(w=>w.length));
-  const pt = $('phraseText');
-  pt.style.fontSize = maxLen >= 11 ? '1.55rem' : maxLen >= 9 ? '1.85rem' : maxLen >= 7 ? '2.15rem' : '2.4rem';
-  pt.innerHTML = esc(ph) + '<small>Changes every minute · Same for everyone in this trusted group</small>';
-  const now = Date.now();
-  const remain = 60 - Math.floor(now/1000) % 60;
-  $('phraseBar').style.width = (remain/60*100)+'%';
-  $('phraseCountdown').textContent = 'Next phrase in '+remain+'s';
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(m){ var t = $('toast'); t.textContent = m; t.classList.remove('hidden');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.add('hidden'); }, 4000); }
+function show(id){ ['start','request','group'].forEach(function(s){
+  $(s).classList.toggle('hidden', s !== id); }); }
+function b64u(bytes){ var s = ''; bytes.forEach(function(b){ s += String.fromCharCode(b); });
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64uDecode(str){ var s = str.replace(/-/g,'+').replace(/_/g,'/');
+  s += '='.repeat((4 - s.length % 4) % 4);
+  var bin = atob(s), out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out; }
+function randomB64u(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return b64u(a); }
+function store(k, v){ try{ v == null ? localStorage.removeItem(k)
+  : localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }catch(e){} }
+function read(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function ref(id){ return gun.get('safecall-v1-circles').get(id || circle.id); }
+function put(node, data){ return new Promise(function(res){
+  node.put(data, function(){ res(); }); setTimeout(res, 1500); }); }
+async function proof(secret, msg){  // proof of holding the group secret
+  var key = await crypto.subtle.importKey('raw', b64uDecode(secret),
+    {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  var sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
+  return b64u(new Uint8Array(sig));
 }
 
-function circleRef(){ return gun.get('safecall-v1-circles').get(circle.id); }
-function inviteLink(){
-  const base = location.href.split('#')[0];
-  return base + '#c=' + encodeURIComponent(circle.id) + '&i=' + encodeURIComponent(devicePair.pub);
+/* The words: HMAC(secret, minute) -> 2 words. Same on every phone in the group. */
+async function phrase(){
+  var bucket = Math.floor(Date.now() / 60000);
+  var key = await crypto.subtle.importKey('raw', b64uDecode(circle.secret),
+    {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  var sig = new Uint8Array(await crypto.subtle.sign('HMAC', key,
+    new TextEncoder().encode('safecall-v1|' + bucket)));
+  return WORDS[((sig[0]<<8|sig[1]) % WORDS.length)] + ' ' +
+         WORDS[((sig[2]<<8|sig[3]) % WORDS.length)];
+}
+async function tick(){
+  if (!circle) return;
+  var p = await phrase(), longest = Math.max.apply(null, p.split(' ').map(function(w){ return w.length; }));
+  var el = $('phrase');
+  el.textContent = p;
+  el.style.fontSize = longest >= 11 ? '1.7rem' : longest >= 9 ? '2rem' : longest >= 7 ? '2.3rem' : '2.6rem';
+  $('countdown').textContent = 'New words in ' + (60 - Math.floor(Date.now()/1000) % 60) + 's';
 }
 
-async function announceMember(){
-  if(!circle || !devicePair) return;
-  try{
-    const payload = {v:1, pub:devicePair.pub, name:displayName||'Someone', circle:circle.id, ts:Date.now()};
-    const sig = await SEA.sign(payload, devicePair);
-    await new Promise(res=>{ circleRef().get('members').get(devicePair.pub).put({pub:devicePair.pub, name:payload.name, sig}, ()=>res()); setTimeout(res, 1500); });
-  }catch(e){ console.warn('announce failed', e); }
+function render(){
+  var others = Object.keys(members).filter(function(p){ return p !== me.pub; });
+  $('members').innerHTML = '<li>You (' + esc(myName) + ')</li>' + others.map(function(p){
+    return '<li>' + esc(members[p].name) + '</li>'; }).join('') +
+    (others.length ? '' : '<li class="muted">No one else yet — send the invite link.</li>');
+  var asking = Object.keys(pending).filter(function(p){ return !members[p]; });
+  $('pendingWrap').classList.toggle('hidden', !asking.length);
+  $('pending').innerHTML = asking.map(function(p){
+    return '<div class="person"><b>' + esc(pending[p].name) + '</b><div class="row">' +
+      '<button data-approve="' + esc(p) + '">Approve</button>' +
+      '<button class="secondary" data-decline="' + esc(p) + '">Decline</button></div></div>';
+  }).join('');
+  $('pending').querySelectorAll('[data-approve]').forEach(function(b){
+    b.onclick = function(){ approve(b.getAttribute('data-approve')); }; });
+  $('pending').querySelectorAll('[data-decline]').forEach(function(b){
+    b.onclick = function(){ decline(b.getAttribute('data-decline')); }; });
+  $('youAre').textContent = 'You are ' + myName;
 }
 
-async function verifySigned(signed, candidates){
-  for(const pub of candidates){
-    try{ const v = await SEA.verify(signed, pub); if(v) return {data:v, pub}; }catch(e){}
-  }
-  return null;
+async function announce(){
+  var payload = {v:1, pub:me.pub, name:myName, circle:circle.id, ts:Date.now()};
+  var sig = await SEA.sign(payload, me);
+  var pr = await proof(circle.secret, 'member|' + me.pub);
+  await put(ref().get('members').get(me.pub), {pub:me.pub, name:myName, sig:sig, proof:pr});
 }
 
-async function sendHeartbeat(isOn){
-  if(!circle || !devicePair) return;
-  try{
-    seq = loadSeq() + 1; saveSeq();
-    const payload = {v:1, type:'presence', pub:devicePair.pub, name:displayName||'Someone', seq, ts:Date.now(), onCall:isOn};
-    const signed = await SEA.sign(payload, devicePair);
-    const enc = await SEA.encrypt(signed, circle.secret);
-    circleRef().get('presence').get(devicePair.pub).put({enc, at:Date.now()});
-  }catch(e){ console.warn('heartbeat failed', e); }
+function join(id, secret){
+  circle = {id:id, secret:secret};
+  store('safecall.circle.v1', circle);
+  store('safecall.pending.v1', null);
+  waiting = null; members = {}; pending = {};
+  show('group'); tick(); render(); announce();
+  ref().get('members').map().on(async function(data){
+    if (!data || !data.pub || !data.sig || !data.proof) return;
+    var v = await SEA.verify(data.sig, data.pub).catch(function(){ return null; });
+    var pr = await proof(circle.secret, 'member|' + data.pub);
+    if (v && v.pub === data.pub && v.circle === circle.id && data.proof === pr){
+      members[data.pub] = {name: v.name || 'Someone'}; render(); }
+  });
+  ref().get('requests').map().on(async function(data){
+    if (!data || !data.pub || !data.epub || !data.sig) return;
+    var v = await SEA.verify(data.sig, data.pub).catch(function(){ return null; });
+    if (v && v.type === 'request' && v.pub === data.pub && v.circle === circle.id && v.inviter === me.pub){
+      pending[data.pub] = {name: v.name || 'Someone', epub: data.epub}; render(); }
+  });
 }
 
-function handlePresence(data, key){
-  if(!data || !data.enc || !circle) return;
-  (async()=>{
-    try{
-      const signed = await SEA.decrypt(data.enc, circle.secret);
-      if(!signed) return;
-      const checked = await verifySigned(signed, [key]);
-      if(!checked) return;
-      const p = checked.data;
-      if(!p || p.type!=='presence' || p.pub!==key) return;
-      if(typeof p.ts!=='number' || Math.abs(Date.now()-p.ts) > 30000) return; // stale / wild clock
-      const prev = members.get(key);
-      if(prev && prev.lastSeq && typeof p.seq==='number' && p.seq <= prev.lastSeq) return; // replay / out of order
-      const m = prev || {pub:key, name:p.name||'Someone'};
-      m.name = p.name || m.name; m.lastSeen = Date.now(); m.lastSeq = p.seq; m.lastOnCall = !!p.onCall; m.lastTs = p.ts;
-      members.set(key, m);
-      renderMembers();
-    }catch(e){ /* bad / foreign data is ignored, never crashes the page */ }
-  })();
+/* Approve = encrypt the group secret to the requester's key. Only they can open it. */
+async function approve(pub){
+  var req = pending[pub]; if (!req) return;
+  var shared = await SEA.secret(req.epub, me);
+  var enc = await SEA.encrypt(circle.secret, shared);
+  var payload = {v:1, type:'approval', circle:circle.id, to:pub, enc:enc,
+                 from:me.pub, fromEpub:me.epub, at:Date.now()};
+  var sig = await SEA.sign(payload, me);
+  await put(ref().get('approvals').get(pub),
+    {enc:enc, from:me.pub, fromEpub:me.epub, at:payload.at, sig:sig});
+  delete pending[pub]; render(); toast('Approved ' + req.name + '.');
 }
-function handleMember(data, key){
-  if(!data || !data.pub || !data.sig || !circle) return;
-  (async()=>{
-    try{
-      const v = await SEA.verify(data.sig, data.pub);
-      if(!v || v.pub!==data.pub || v.circle!==circle.id) return;
-      const m = members.get(data.pub) || {pub:data.pub, name:v.name||'Someone'};
-      m.name = v.name || data.name || m.name;
-      members.set(data.pub, m);
-      renderMembers();
-    }catch(e){}
-  })();
-}
-function liveState(m){
-  if(!m || !m.lastSeen) return {ok:false, text:'No recent check yet.'};
-  const age = Date.now() - m.lastSeen;
-  if(m.lastOnCall && age < 8000) return {ok:true, text:'They are on a call right now — checked '+Math.floor(age/1000)+'s ago.'};
-  if(!m.lastOnCall && age < 8000) return {ok:false, text:'They are not on this screen right now.'};
-  return {ok:false, text:'No recent check in the last '+Math.floor(age/1000)+'s — they may be offline or not on this screen.'};
-}
-function renderMembers(){
-  renderPending();
-  const list = $('membersList');
-  const others = Array.from(members.values()).filter(m=>m.pub!==devicePair.pub);
-  if(!others.length){
-    selectedPub = null;
-    list.innerHTML = '<div class="empty-invite"><p class="big-text">No one here yet.</p><p>Send your private invite link to someone you trust. When they join, they will appear here.</p><button id="emptyInviteBtn" class="big">Invite someone</button></div>';
-    const eb = $('emptyInviteBtn'); if (eb) eb.addEventListener('click', ()=>{ openInviteSheet(); });
-    renderVerdict();
-    return;
-  }
-  if(others.length === 1){
-    const only = others[0];
-    if(selectedPub !== only.pub){ selectPerson(only.pub); return; }
-    const live = liveState(only);
-    list.innerHTML = '<button class="chip selected" data-pub="'+esc(only.pub)+'"><span class="avatar">'+esc((only.name||'S').slice(0,1).toUpperCase())+'</span><span>'+esc(only.name)+'</span><span class="dot '+(live.ok?'green':'')+'"></span></button>';
-    list.querySelectorAll('.chip[data-pub]').forEach(el=>{ el.addEventListener('click', ()=>{ selectPerson(el.getAttribute('data-pub')); }); });
-    renderVerdict();
-    return;
-  }
-  let html = '';
-  for(const m of others){
-    const live = liveState(m);
-    html += '<button class="chip'+(selectedPub===m.pub?' selected':'')+'" data-pub="'+esc(m.pub)+'"><span class="avatar">'+esc((m.name||'S').slice(0,1).toUpperCase())+'</span><span>'+esc(m.name)+'</span><span class="dot '+(live.ok?'green':'')+'"></span></button>';
-  }
-  list.innerHTML = html;
-  list.querySelectorAll('.chip[data-pub]').forEach(el=>{ el.addEventListener('click', ()=>{ selectPerson(el.getAttribute('data-pub')); }); });
-  renderVerdict();
-}
-function renderVerdict(){
-  const vEl = $('verdict');
-  const m = selectedPub ? members.get(selectedPub) : null;
-  const sh = $('trustShield');
-  if(!selectedPub || !m){ vEl.className='verdict amber'; vEl.textContent='Waiting for someone to join.'; if (sh) { sh.className='shield amber'; sh.textContent='?'; } return; }
-  const live = liveState(m);
-  if(live.ok){ vEl.className='verdict green'; vEl.textContent='They are on this screen right now.'; if (sh) { sh.className='shield green'; sh.textContent='✓'; } }
-  else { vEl.className='verdict amber'; vEl.textContent=live.text; if (sh) { sh.className='shield amber'; sh.textContent='?'; } }
+async function decline(pub){
+  var req = pending[pub]; if (!req) return;
+  var payload = {v:1, type:'decline', circle:circle.id, to:pub, from:me.pub, at:Date.now()};
+  var sig = await SEA.sign(payload, me);
+  await put(ref().get('declines').get(pub), {from:me.pub, at:payload.at, sig:sig});
+  delete pending[pub]; render(); toast('Declined ' + req.name + '.');
 }
 
-function showCircle(){
-  finishWizard();
-  const rc = $('requestCard'); if (rc) rc.classList.add('hidden');
-  $('setupCard').classList.add('hidden');
-  const cs2 = $('confirmStage'); if (cs2) cs2.classList.remove('hidden');
-  const sb = $('settingsBtn'); if (sb) sb.classList.remove('hidden');
-  const sh = $('advancedDetails'); if (sh) sh.classList.add('hidden');
-  $('circleCard').classList.remove('hidden');
-  refreshPhrase();
-  startAutoSignal();
-  updateNamePrompt();
-}
-function pendingRef(circleId){ return gun.get('safecall-v1-circles').get(circleId); }
-function showRequestScreen(invite){
-  pendingInvite = invite;
-  const s = $('setupCard'); if (s) s.classList.add('hidden');
-  const cs2 = $('confirmStage'); if (cs2) cs2.classList.add('hidden');
-  const rc = $('requestCard'); if (rc) rc.classList.remove('hidden');
-  const rni = $('requestNameInput'); if (rni) rni.value = displayName || '';
-  const rm = $('requestMsg'); if (rm && !pendingRequest) rm.textContent = '';
-  const rb = $('requestBtn'); if (rb) rb.disabled = false;
-}
-function renderPending(){
-  const pc = $('pendingCard'); if (!pc) return;
-  const list = $('pendingList'); if (!list) return;
-  const items = Array.from(pendingRequests.values()).filter(r=>!members.has(r.pub));
-  if (!circle || !items.length){ pc.classList.add('hidden'); list.innerHTML=''; return; }
-  pc.classList.remove('hidden');
-  let html='';
-  for(const r of items){
-    html += '<div class="pending-item"><p class="big-text">'+esc(r.name||'Someone')+'</p><p class="small">Wants to join this group.</p><div class="action-row"><button data-approve="'+esc(r.pub)+'">Approve</button><button class="secondary" data-decline="'+esc(r.pub)+'">Decline</button></div></div>';
-  }
-  list.innerHTML = html;
-  list.querySelectorAll('[data-approve]').forEach(el=>el.addEventListener('click', ()=>approveRequest(el.getAttribute('data-approve'))));
-  list.querySelectorAll('[data-decline]').forEach(el=>el.addEventListener('click', ()=>declineRequest(el.getAttribute('data-decline'))));
-}
-function handleRequest(data, key){
-  if(!data || !data.pub || !data.epub || !data.sig || !circle) return;
-  (async()=>{
-    try{
-      const v = await SEA.verify(data.sig, data.pub);
-      if(!v || v.type!=='request' || v.pub!==data.pub || v.circle!==circle.id) return;
-      pendingRequests.set(data.pub, {pub:data.pub, epub:data.epub, name:v.name||data.name||'Someone', at:data.at||Date.now()});
-      renderPending();
-    }catch(e){}
-  })();
-}
-async function approveRequest(pub){
-  const req = pendingRequests.get(pub);
-  if(!req || !circle || !devicePair) return;
-  if(!devicePair.epub || !req.epub){ toast('Approval failed — missing encryption key.'); return; }
-  try{
-    const shared = await SEA.secret(req.epub, devicePair);
-    const enc = await SEA.encrypt(circle.secret, shared);
-    const payload = {v:1, type:'approval', circle:circle.id, to:pub, enc, from:devicePair.pub, fromEpub:devicePair.epub, at:Date.now()};
-    const sig = await SEA.sign(payload, devicePair);
-    await new Promise(res=>{ circleRef().get('approvals').get(pub).put({enc, from:devicePair.pub, fromEpub:devicePair.epub, at:payload.at, sig}, ()=>res()); setTimeout(res, 1500); });
-    pendingRequests.delete(pub); renderPending();
-    toast('Approved '+req.name+'.');
-  }catch(e){ toast('Approval failed. Try again.'); }
-}
-async function declineRequest(pub){
-  const req = pendingRequests.get(pub);
-  if(!req || !circle || !devicePair) return;
-  try{
-    const payload = {v:1, type:'decline', circle:circle.id, to:pub, from:devicePair.pub, at:Date.now()};
-    const sig = await SEA.sign(payload, devicePair);
-    await new Promise(res=>{ circleRef().get('declines').get(pub).put({from:devicePair.pub, at:payload.at, sig}, ()=>res()); setTimeout(res, 1500); });
-    pendingRequests.delete(pub); renderPending();
-    toast('Declined '+req.name+'.');
-  }catch(e){ toast('Decline failed. Try again.'); }
-}
-function subscribePending(circleId){
-  if(!gun || !devicePair) return;
-  pendingRef(circleId).get('approvals').get(devicePair.pub).on(handleApproval);
-  pendingRef(circleId).get('declines').get(devicePair.pub).on(handleDecline);
-}
-async function handleApproval(data){
-  if(!data || !data.enc || !data.from || !data.fromEpub || !data.sig || !pendingRequest) return;
-  try{
-    const v = await SEA.verify(data.sig, data.from);
-    if(!v || v.type!=='approval' || v.circle!==pendingRequest.circleId || v.to!==devicePair.pub) return;
-    if(!devicePair.epub){ const rm=$('requestMsg'); if(rm) rm.textContent='Approval arrived, but this device is missing its encryption key.'; return; }
-    const shared = await SEA.secret(data.fromEpub, devicePair);
-    const secret = await SEA.decrypt(data.enc, shared);
-    if(!secret || typeof secret!=='string') return;
-    const cid = pendingRequest.circleId;
-    pendingRequest = null;
-    try{ localStorage.removeItem('safecall.pending.v1'); }catch(e){}
-    toast('Approved — welcome to the group.');
-    await joinCircle(cid, secret);
-  }catch(e){}
-}
-async function handleDecline(data){
-  if(!data || !data.from || !data.sig || !pendingRequest) return;
-  try{
-    const v = await SEA.verify(data.sig, data.from);
-    if(!v || v.type!=='decline' || v.circle!==pendingRequest.circleId || v.to!==devicePair.pub) return;
-    const rm = $('requestMsg'); if (rm) rm.textContent='Declined. Ask someone in the group for a new invite, or try requesting again.';
-    const rb = $('requestBtn'); if (rb) rb.disabled = false;
-  }catch(e){}
-}
-async function sendJoinRequest(){
-  if(!pendingInvite || !devicePair) return;
-  const nm = $('requestNameInput').value.trim();
-  if(!nm){ const rm=$('requestMsg'); if(rm) rm.textContent='Enter a name first, so the group knows who you are.'; return; }
-  if(!devicePair.epub){ const rm=$('requestMsg'); if(rm) rm.textContent='This device cannot receive an encrypted approval. Reload and try again.'; return; }
-  saveName(nm);
-  const ni = $('nameInput'); if (ni) ni.value = displayName;
-  pendingRequest = {circleId:pendingInvite.id, inviterPub:pendingInvite.inviterPub||'', at:Date.now()};
-  try{ localStorage.setItem('safecall.pending.v1', JSON.stringify(pendingRequest)); }catch(e){}
-  try{
-    const payload = {v:1, type:'request', pub:devicePair.pub, epub:devicePair.epub, name:nm, circle:pendingInvite.id, ts:Date.now()};
-    const sig = await SEA.sign(payload, devicePair);
-    await new Promise(res=>{ pendingRef(pendingInvite.id).get('requests').get(devicePair.pub).put({pub:devicePair.pub, epub:devicePair.epub, name:nm, sig, at:payload.ts}, ()=>res()); setTimeout(res, 1500); });
-    subscribePending(pendingInvite.id);
-    const rm = $('requestMsg'); if (rm) rm.textContent='Request sent. Waiting for someone in the group to approve you.';
-    const rb = $('requestBtn'); if (rb) rb.disabled = true;
-  }catch(e){ const rm=$('requestMsg'); if(rm) rm.textContent='Request failed to send. Check the connection and try again.'; }
-}
-function subscribeCircle(){
-  if(!circle) return;
-  members.clear(); pendingRequests.clear(); selectedPub=null;
-  circleRef().get('members').map().on(handleMember);
-  circleRef().get('requests').map().on(handleRequest);
-  circleRef().get('presence').map().on(handlePresence);
-  announceMember();
-  renderMembers();
-}
-async function joinCircle(id, secret){
-  if(!id || !secret){ $('joinMsg').textContent='That invite is missing a circle or a secret. Paste the full link or code.'; return false; }
-  circle = {id, secret};
-  try{ localStorage.setItem('safecall.circle.v1', JSON.stringify(circle)); }catch(e){}
-  seq = loadSeq();
-  showCircle(); subscribeCircle(); toast('Joined circle.');
-  return true;
-}
-function parseInvite(text){
-  text = (text||'').trim();
-  if(!text) return null;
-  let frag = text;
-  const hashAt = text.indexOf('#');
-  if(hashAt >= 0) frag = text.slice(hashAt+1);
-  try{
-    const params = new URLSearchParams(frag);
-    if(params.get('c') && params.get('i')) return {id:params.get('c'), inviterPub:params.get('i')};
-    if(params.get('c')) return {id:params.get('c'), inviterPub:''};
-  }catch(e){}
-  return null;
-}
-async function copyText(text, msgEl, msg){
-  try{ await navigator.clipboard.writeText(text); if(msgEl) msgEl.textContent = msg; }
-  catch(e){
-    const ta = document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); if(msgEl) msgEl.textContent = msg; }catch(e2){ if(msgEl) msgEl.textContent='Copy failed — select the text manually.'; }
-    ta.remove();
-  }
-}
-
-let deferredInstallPrompt = null;
-
-async function setupPWA(){
-  // Service worker: only on http(s), never on file://, and failure
-  // must be silent — the page works standalone without it.
-  try{
-    if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
-      navigator.serviceWorker.register('./sw.js', {scope: './', updateViaCache: 'none'}).catch(()=>{});
+/* Requester side: wait for an approval addressed to this device. */
+function waitForApproval(inv){
+  waiting = inv;
+  ref(inv.id).get('approvals').get(me.pub).on(async function(data){
+    if (!data || !data.enc || !waiting) return;
+    if (data.from !== waiting.inviter) return;  // only the person who invited you can approve you
+    var v = await SEA.verify(data.sig, data.from).catch(function(){ return null; });
+    if (!v || v.type !== 'approval' || v.circle !== waiting.id || v.to !== me.pub) return;
+    var shared = await SEA.secret(data.fromEpub, me);
+    var secret = await SEA.decrypt(data.enc, shared).catch(function(){ return null; });
+    if (typeof secret === 'string' && secret){ toast('Approved — welcome.'); join(waiting.id, secret); }
+  });
+  ref(inv.id).get('declines').get(me.pub).on(async function(data){
+    if (!data || !waiting || data.from !== waiting.inviter) return;
+    var v = await SEA.verify(data.sig, data.from).catch(function(){ return null; });
+    if (v && v.type === 'decline' && v.circle === waiting.id && v.to === me.pub){
+      $('reqMsg').textContent = 'Declined. Ask someone in the group for a new invite.';
+      $('ask').disabled = false;
     }
-  }catch(e){}
-  // Persistent storage: try to persist silently. No pill, no status shown.
-  try{
-    if(navigator.storage && navigator.storage.persist){
-      let persistent = false;
-      try{ persistent = navigator.storage.persisted ? await navigator.storage.persisted() : false; }catch(e){}
-      if(!persistent){ try{ await navigator.storage.persist(); }catch(e){} }
-    }
-  }catch(e){}
-  // Install prompt (Android Chrome etc.; iOS Safari has no such event).
-  try{
-    window.addEventListener('beforeinstallprompt', e=>{
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = $('installBtn');
-      if(btn) btn.classList.remove('hidden');
-    });
-    window.addEventListener('appinstalled', ()=>{
-      deferredInstallPrompt = null;
-      const btn = $('installBtn');
-      if(btn) btn.classList.add('hidden');
-      toast('Stupid Trust installed.');
-    });
-    const installBtn = $('installBtn');
-    if(installBtn) installBtn.addEventListener('click', async ()=>{
-      if(!deferredInstallPrompt) return;
-      const promptEvent = deferredInstallPrompt;
-      deferredInstallPrompt = null;
-      installBtn.classList.add('hidden');
-      try{ await promptEvent.prompt(); }catch(e){}
-    });
-  }catch(e){}
-  // Device backup: export / import.
-  try{
-    const exportBtn = $('exportBtn');
-    if(exportBtn) exportBtn.addEventListener('click', exportBackup);
-    const importBtn = $('importBtn');
-    const importFile = $('importFile');
-    if(importBtn && importFile){
-      importBtn.addEventListener('click', ()=>importFile.click());
-      importFile.addEventListener('change', async ()=>{
-        const file = importFile.files && importFile.files[0];
-        importFile.value = '';
-        if(file) await importBackup(file);
-      });
-    }
-  }catch(e){}
+  });
 }
 
-function exportBackup(){
-  if(!devicePair){
-    const m = $('backupMsg'); if(m) m.textContent = 'Device not ready yet — wait a moment and try again.';
-    return;
-  }
-  const backup = {app: 'stupid-trust', v: 1, exportedAt: new Date().toISOString(), devicePair, displayName: displayName || '', circle: circle || null, seq};
-  try{
-    const blob = new Blob([JSON.stringify(backup, null, 2)], {type: 'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'stupid-trust-backup.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 1000);
-    const m = $('backupMsg'); if(m) m.textContent = 'Backup downloaded. Keep it private — anyone with it can pretend to be you.';
-  }catch(e){
-    const m = $('backupMsg'); if(m) m.textContent = 'Backup failed in this browser. Try again.';
-  }
+function parseInvite(hash){
+  var c = /[#&]c=([^&]+)/.exec(hash || ''), i = /[#&]i=([^&]+)/.exec(hash || '');
+  return (c && i) ? {id:decodeURIComponent(c[1]), inviter:decodeURIComponent(i[1])} : null;
 }
 
-async function importBackup(file){
-  const msgEl = $('backupMsg');
-  let parsed;
-  try{
-    const text = await file.text();
-    parsed = JSON.parse(text);
-  }catch(e){ if(msgEl) msgEl.textContent = 'That file is not valid JSON. Pick a backup file.'; return; }
-  if(!parsed || typeof parsed !== 'object' || !parsed.devicePair || !parsed.devicePair.pub || !parsed.devicePair.priv){
-    if(msgEl) msgEl.textContent = 'That backup is missing a device keypair. Pick a backup file.';
-    return;
-  }
-  if(parsed.circle != null && (!parsed.circle.id || !parsed.circle.secret)){
-    if(msgEl) msgEl.textContent = 'That backup has a broken circle entry (missing id or secret).';
-    return;
-  }
-  if(!window.confirm('Importing this backup will REPLACE this browser\'s Stupid Trust device and circle. Continue?')) return;
-  try{
-    localStorage.setItem('safecall.device.v1', JSON.stringify(parsed.devicePair));
-    if(typeof parsed.displayName === 'string') localStorage.setItem('safecall.name.v1', parsed.displayName);
-    if(parsed.circle) localStorage.setItem('safecall.circle.v1', JSON.stringify(parsed.circle));
-    else localStorage.removeItem('safecall.circle.v1');
-    if(parsed.circle && typeof parsed.seq === 'number') localStorage.setItem('safecall.seq.' + parsed.circle.id, String(parsed.seq));
-    location.reload();
-  }catch(e){ if(msgEl) msgEl.textContent = 'Import failed — this browser blocked saving the backup. Try again.'; }
-}
-
-function openInviteSheet(){
-  if(!circle){ toast('Create or join a group first.'); return; }
-  const lo = $('inviteLinkOut'); if (lo) lo.textContent = inviteLink();
-  const sh = $('advancedDetails'); if (sh) sh.classList.add('hidden');
-  const iv = $('inviteSheet'); if (iv) iv.classList.remove('hidden');
-}
-function closeInviteSheet(){
-  const iv = $('inviteSheet'); if (iv) iv.classList.add('hidden');
-}
-function updateNamePrompt(){
-  const np = $('namePrompt'); if (!np) return;
-  let skipped = false;
-  try{ skipped = localStorage.getItem('safecall.nameSkipped.v1') === '1'; }catch(e){}
-  if (circle && !displayName && !skipped) np.classList.remove('hidden');
-  else np.classList.add('hidden');
-}
 async function init(){
-  setupPWA();
-  try{
-    const sb2 = $('settingsBtn'); if (sb2) sb2.addEventListener('click', ()=>{
-      const sni = $('settingsNameInput'); if (sni) sni.value = displayName || '';
-      if (circle) {
-        const others = Array.from(members.values()).filter(m=>devicePair && m.pub!==devicePair.pub);
-        if (!others.length) { openInviteSheet(); return; }
-      }
-      const sh = $('advancedDetails'); if (sh) sh.classList.remove('hidden');
-    });
-    const psb = $('promptSaveBtn'); if (psb) psb.addEventListener('click', async ()=>{
-      const nm = $('promptNameInput').value.trim();
-      if (!nm) { toast('Enter a name, or tap Skip for now.'); return; }
-      saveName(nm);
-      const ni = $('nameInput'); if (ni) ni.value = displayName;
-      if (circle) await announceMember();
-      updateNamePrompt();
-      toast('Name saved.');
-    });
-    const psk = $('promptSkipBtn'); if (psk) psk.addEventListener('click', ()=>{
-      try{ localStorage.setItem('safecall.nameSkipped.v1', '1'); }catch(e){}
-      updateNamePrompt();
-    });
-    const ssb = $('settingsSaveNameBtn'); if (ssb) ssb.addEventListener('click', async ()=>{
-      const nm = $('settingsNameInput').value.trim();
-      if (!nm) { toast('Enter a name first.'); return; }
-      saveName(nm);
-      const ni = $('nameInput'); if (ni) ni.value = displayName;
-      if (circle) await announceMember();
-      updateNamePrompt();
-      toast('Name saved.');
-    });
-    const ic = $('inviteCloseBtn'); if (ic) ic.addEventListener('click', closeInviteSheet);
-    const iv2 = $('inviteSheet'); if (iv2) iv2.addEventListener('click', (e)=>{ if (e.target === iv2) closeInviteSheet(); });
-    const icb = $('inviteCopyBtn'); if (icb) icb.addEventListener('click', async ()=>{ await copyText(inviteLink(), null, ''); toast('Invite link copied. Send it through a channel you trust.'); closeInviteSheet(); });
-    const sc = $('settingsCloseBtn'); if (sc) sc.addEventListener('click', ()=>{ const sh = $('advancedDetails'); if (sh) sh.classList.add('hidden'); });
-    const sh2 = $('advancedDetails'); if (sh2) sh2.addEventListener('click', (e)=>{ if (e.target === sh2) sh2.classList.add('hidden'); });
-    const cs = $('changeSetupBtn'); if (cs) cs.addEventListener('click', ()=>{ const sh = $('advancedDetails'); if (sh) sh.classList.add('hidden'); openWizard(); });
-  }catch(e){}
-  if(!window.Gun || !window.SEA){
-    $('libError').hidden=false; return;
-  }
+  if (!window.Gun || !window.SEA){ $('libError').classList.remove('hidden'); return; }
   SEA = window.SEA;
   gun = Gun({peers:[PEER], localStorage:false});
 
-  devicePair = await loadOrCreateDevice();
-  displayName = loadName();
-  $('nameInput').value = displayName;
+  var saved = read('safecall.device.v1');
+  me = saved ? JSON.parse(saved) : await SEA.pair();
+  if (!saved) store('safecall.device.v1', me);
+  myName = read('safecall.name.v1') || '';
+  $('name').value = myName; $('reqName').value = myName;
 
-  $('createBtn').addEventListener('click', async ()=>{
-    const _nm = $('nameInput').value.trim(); if (_nm) saveName(_nm);
-    const id = b64u(randomBytes(16));
-    const secret = b64u(randomBytes(32));
-    await joinCircle(id, secret);
-  });
-  $('joinBtn').addEventListener('click', async ()=>{
-    const parsed = parseInvite($('joinInput').value);
-    if(!parsed){ $('joinMsg').textContent='Could not read that invite. Paste the full invite link someone sent you.'; return; }
-    $('joinMsg').textContent='';
-    const _nm2 = $('nameInput').value.trim(); if (_nm2) saveName(_nm2);
-    showRequestScreen(parsed);
-  });
-  $('requestBtn').addEventListener('click', sendJoinRequest);
-  $('requestCancelBtn').addEventListener('click', ()=>{
-    pendingInvite = null; pendingRequest = null;
-    try{ localStorage.removeItem('safecall.pending.v1'); }catch(e){}
-    openWizard();
-  });
-  $('copyLinkBtn').addEventListener('click', async ()=>{ await copyText(inviteLink(), null, ''); toast('Invite link copied. Send it through a channel you trust.'); const sh = $('advancedDetails'); if (sh) sh.classList.add('hidden'); });
-  $('leaveBtn').addEventListener('click', async ()=>{
-    await stopAutoSignal();
-    try{ localStorage.removeItem('safecall.circle.v1'); }catch(e){}
-    circle=null; members.clear(); pendingRequests.clear(); selectedPub=null;
-    $('circleCard').classList.add('hidden');
-    const adv = $('advancedDetails'); if (adv) adv.classList.add('hidden');
-    openWizard();
-    toast('Left the group on this device.');
-  });
-
-  // Invite link: never auto-joins. It opens the Request screen; an existing
-  // member must approve before any secret is shared. Strip the fragment from
-  // the address bar so copying the page URL never copies an invite.
-  const fromHash = parseInvite(location.hash||'');
-  try{ if(location.hash) history.replaceState(null, '', location.pathname + location.search); }catch(e){}
-  if(location.hash && !fromHash){
-    $('joinMsg').textContent='Could not read that invite. Ask the sender for a new invite link.';
-  } else if(fromHash){
-    showRequestScreen(fromHash);
-  } else {
-    let restoredPending = null;
-    try{ const rawP = localStorage.getItem('safecall.pending.v1'); if(rawP) restoredPending = JSON.parse(rawP); }catch(e){}
-    if(restoredPending && restoredPending.circleId){
-      pendingRequest = restoredPending;
-      pendingInvite = {id:restoredPending.circleId, inviterPub:restoredPending.inviterPub||''};
-      showRequestScreen(pendingInvite);
-      const rm = $('requestMsg'); if (rm) rm.textContent='Request sent. Waiting for someone in the group to approve you.';
-      const rb = $('requestBtn'); if (rb) rb.disabled = true;
-      subscribePending(restoredPending.circleId);
-    } else {
-      try{ const raw = localStorage.getItem('safecall.circle.v1'); if(raw){ const c=JSON.parse(raw); if(c && c.id && c.secret) await joinCircle(c.id, c.secret); } }catch(e){}
+  $('create').onclick = function(){
+    var n = $('name').value.trim();
+    if (!n){ $('startMsg').textContent = 'Enter your name first.'; return; }
+    myName = n; store('safecall.name.v1', n);
+    join(randomB64u(16), randomB64u(32));
+  };
+  $('ask').onclick = async function(){
+    var n = $('reqName').value.trim();
+    if (!n){ $('reqMsg').textContent = 'Enter your name first, so the group knows who you are.'; return; }
+    myName = n; store('safecall.name.v1', n);
+    var payload = {v:1, type:'request', pub:me.pub, epub:me.epub, name:n, circle:invite.id, inviter:invite.inviter, ts:Date.now()};
+    var sig = await SEA.sign(payload, me);
+    await put(ref(invite.id).get('requests').get(me.pub),
+      {pub:me.pub, epub:me.epub, name:n, sig:sig, at:payload.ts});
+    store('safecall.pending.v1', {circleId:invite.id, inviterPub:invite.inviter, at:Date.now()});
+    $('reqMsg').textContent = 'Request sent. Waiting for the person who invited you to approve you. Keep this page handy.';
+    $('ask').disabled = true;
+    waitForApproval(invite);
+  };
+  $('reqCancel').onclick = function(){
+    invite = null; waiting = null; store('safecall.pending.v1', null); show('start');
+  };
+  $('invite').onclick = async function(){
+    var link = location.origin + location.pathname + '#c=' + encodeURIComponent(circle.id) +
+               '&i=' + encodeURIComponent(me.pub);
+    $('inviteOut').value = link; $('inviteOut').classList.remove('hidden');
+    try{ await navigator.clipboard.writeText(link); }
+    catch(e){
+      var ta = document.createElement('textarea'); ta.value = link;
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e2){}
+      ta.remove();
     }
+    toast('Invite link copied. Send it to someone you trust.');
+  };
+  var leaveArmed = false;
+  $('leave').onclick = function(){
+    if (!leaveArmed){ leaveArmed = true;
+      $('leave').textContent = 'Tap again to leave — you will need a new invite to return';
+      setTimeout(function(){ leaveArmed = false; $('leave').textContent = 'Leave group'; }, 5000);
+      return; }
+    leaveArmed = false; $('leave').textContent = 'Leave group';
+    store('safecall.circle.v1', null);
+    circle = null; members = {}; pending = {};
+    show('start'); toast('Left the group on this phone.');
+  };
+
+  /* Where do we land? Invite link > waiting for approval > already in a group > start. */
+  invite = parseInvite(location.hash);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  var pend = read('safecall.pending.v1');
+  var savedCircle = read('safecall.circle.v1');
+  if (invite){
+    show('request');
+  } else if (pend && JSON.parse(pend).circleId && JSON.parse(pend).inviterPub){
+    invite = {id:JSON.parse(pend).circleId, inviter:JSON.parse(pend).inviterPub};
+    show('request');
+    $('reqMsg').textContent = 'Request sent. Waiting for the person who invited you to approve you.';
+    $('ask').disabled = true;
+    waitForApproval(invite);
+  } else if (savedCircle){
+    var c = JSON.parse(savedCircle);
+    if (c && c.id && c.secret) join(c.id, c.secret); else show('start');
+  } else {
+    show('start');
   }
-  setInterval(refreshPhrase, 1000);
-  setInterval(renderMembers, 1000);
-  refreshPhrase();
+  setInterval(tick, 1000);
 }
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
 </script>
 </body>
 </html>
